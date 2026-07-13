@@ -1,6 +1,7 @@
 #include <iostream>
 #include <sys/socket.h>
 #include <netinet/in.h>
+#include <unistd.h>
 using namespace std;
 
 int main() {
@@ -50,6 +51,17 @@ int main() {
     }
 
     cout<< "Client connected! fd= " << client_fd << endl;
+
+    char buffer[4096] = {0}; // will store what the client sent in memory
+    int bytes_read = read(client_fd, buffer ,sizeof(buffer)); // read the message into the buffer array
+
+    if(bytes_read == -1){
+        cerr << "Failed to read from client! "<< endl;
+        return 1;
+    }
+
+    cout <<"-----Request recieved-----" << endl;
+    cout << buffer << endl;
     
     
 
