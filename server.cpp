@@ -62,6 +62,18 @@ int main() {
 
     cout <<"-----Request recieved-----" << endl;
     cout << buffer << endl;
+
+    string response = 
+    "HTTP/1.1 200 OK\r\n"
+    "Content-Type: text/html\r\n"
+    "Content-Length: 46\r\n"
+    "\r\n"
+    "<html><body><h1>Hello, world!</h1></body></html>"; // Response following Http format
+
+    write(client_fd, response.c_str(), response.size()); // writing the Http response to our dedicated socket 
+
+    close(client_fd); // closing the socket as conversation has ended
+    close(server_fd);
     
     
 
