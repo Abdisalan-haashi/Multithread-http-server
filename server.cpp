@@ -19,12 +19,15 @@ void handle_client(int client_fd){
        std::  cout <<"-----Request recieved-----" << std:: endl;
        std::  cout << buffer << std:: endl;
 
+      std:: string message = "<html><body><h1>Hello, world!</h1></body></html>";
+
       std::string response = 
         "HTTP/1.1 200 OK\r\n"
         "Content-Type: text/html\r\n"
-        "Content-Length: 46\r\n"
-        "\r\n"
-        "<html><body><h1>Hello, world!</h1></body></html>"; // Response following Http format
+        "Content-Length: " + std:: to_string(message.size()) + "\r\n"
+        "\r\n" +
+        message; // Response following Http format
+         
 
         write(client_fd, response.c_str(), response.size()); // writing the Http response to our dedicated socket 
         close(client_fd);  // closing the socket as conversation has ended
