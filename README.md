@@ -52,6 +52,9 @@ Built using the POSIX sockets API (Linux/macOS).
 - [ ] CMake build system
 - [ ] Docker
 - [ ] GitHub Actions (CI)
+- [ ] Require an API key header on requests
+- [ ] Reject requests with missing/invalid keys (401 Unauthorized)
+- [ ] Store valid keys (simple in-memory list to start)
 
 ## How to run
 

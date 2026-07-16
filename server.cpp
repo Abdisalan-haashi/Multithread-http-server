@@ -2,19 +2,54 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <unistd.h>
-using namespace std;
+#include <thread>
+
+
+
+
+void handle_client(int client_fd){
+        char buffer[4096] = {0}; // will store what the client sent in memory
+        int bytes_read = read(client_fd, buffer ,sizeof(buffer)); // read the message into the buffer array
+
+        if(bytes_read == -1){
+            std:: cerr << "Failed to read from client! "<< std:: endl;
+            return;
+        }
+
+       std::  cout <<"-----Request recieved-----" << std:: endl;
+       std::  cout << buffer << std:: endl;
+
+      std::string response = 
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: text/html\r\n"
+        "Content-Length: 46\r\n"
+        "\r\n"
+        "<html><body><h1>Hello, world!</h1></body></html>"; // Response following Http format
+
+        write(client_fd, response.c_str(), response.size()); // writing the Http response to our dedicated socket 
+        close(client_fd);  // closing the socket as conversation has ended
+}
+
+
+
+
+
+
+
+
+
 
 int main() {
 
     int server_fd = socket(AF_INET, SOCK_STREAM,0); // creating socket 
 
     if(server_fd == -1) { // error checking to see if socket created 
-        cerr <<"Failed to create socket" << endl;
+      std:: cerr <<"Failed to create socket" <<std:: endl;
         return 1;
 
     }
 
-    cout<<"Socket created successfully "<< server_fd << endl;
+    std:: cout<<"Socket created successfully "<< server_fd <<std:: endl;
 
     sockaddr_in address;// hold the specific address of the socket
 
@@ -25,59 +60,42 @@ int main() {
     int bind_result = ::bind(server_fd, (struct sockaddr*)&address, sizeof(address)); // binding the address to socket
 
     if(bind_result == -1){ // error checking bind
-        cerr << "Bind was not successful! " << endl;
+        std:: cerr << "Bind was not successful! " << std:: endl;
         return 1;
     }
 
-    cout<< "Bind was successful! " << bind_result << endl;
+    std:: cout<< "Bind was successful! " << bind_result <<std:: endl;
 
     int listen_result = listen(server_fd, 5); // backlog of 5 pending connection allowed
 
     if(listen_result == -1){
-        cerr << "Failed to listen" << endl;
+    std:: cerr << "Failed to listen" <<std:: endl;
         return 1;
     }
 
-    cout << "Server is listening on port 8080..." << endl;
+    std:: cout << "Server is listening on port 8080..." << std:: endl;
 
-    sockaddr_in client_address; // holds the clients address
-    socklen_t client_len = sizeof(client_address); // we need to both read and write the size used for client_address
+    while (true) { // To accept multiple clients 
+        sockaddr_in client_address; // holds the clients address
+        socklen_t client_len = sizeof(client_address); // we need to both read and write the size used for client_address
 
-    int client_fd = accept(server_fd, (struct sockaddr*)&client_address, &client_len); // accepting connection to this server and passing through client info
+        int client_fd = accept(server_fd, (struct sockaddr*)&client_address, &client_len); // accepting connection to this server and passing through client info
 
-    if(client_fd == -1) {
-        cerr << "Faild to accept connection" << endl;
-        return 1;
+        if(client_fd == -1) {
+           std:: cerr << "Faild to accept connection" << std::endl;
+            continue;
+        }
+
+        std::cout<< "Client connected! fd= " << client_fd << std::endl;
+
+        std::thread client_thread(handle_client, client_fd); // creating a new thread to run client handling in parrallel with main thread
+        client_thread.detach(); // ensuring that the new thread runs independently
+
+       
     }
 
-    cout<< "Client connected! fd= " << client_fd << endl;
 
-    char buffer[4096] = {0}; // will store what the client sent in memory
-    int bytes_read = read(client_fd, buffer ,sizeof(buffer)); // read the message into the buffer array
-
-    if(bytes_read == -1){
-        cerr << "Failed to read from client! "<< endl;
-        return 1;
-    }
-
-    cout <<"-----Request recieved-----" << endl;
-    cout << buffer << endl;
-
-    string response = 
-    "HTTP/1.1 200 OK\r\n"
-    "Content-Type: text/html\r\n"
-    "Content-Length: 46\r\n"
-    "\r\n"
-    "<html><body><h1>Hello, world!</h1></body></html>"; // Response following Http format
-
-    write(client_fd, response.c_str(), response.size()); // writing the Http response to our dedicated socket 
-
-    close(client_fd); // closing the socket as conversation has ended
     close(server_fd);
     
-    
-
-
-
     return 0;
 }
