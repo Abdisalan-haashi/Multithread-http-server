@@ -16,13 +16,37 @@ void handle_client(int client_fd){
             return;
         }
 
+        std:: string buffer_string(buffer,bytes_read); // converting the request to string and extracting only the HTTP request
+
+        int start = buffer_string.find(' '); // finding starting index the position of the path
+        int end = buffer_string.find(' ', start+1); // finding ending index the position of the path
+
+        std:: string path = buffer_string.substr(start + 1, end-(start + 1)); // extracting the path using the index postions 
+
+        std:: string message = " ";
+
+        std:: string status = " ";
+
+        if(path == "/"){
+            message = "<html><body><h1>Hello, world!</h1></body></html>";
+            status = "HTTP/1.1 200 OK\r\n";
+        } else if (path == "/contact")
+        {
+            message = "<html><body><h1>Contact Page!</h1></body></html>";
+            status = "HTTP/1.1 200 OK\r\n";
+        } else{
+            message = "<html><body><h1>404 Unauthorised!</h1></body></html>";
+            status = "HTTP/1.1 404 Not Found\r\n";
+        }
+        
+
+
        std::  cout <<"-----Request recieved-----" << std:: endl;
        std::  cout << buffer << std:: endl;
 
-      std:: string message = "<html><body><h1>Hello, world!</h1></body></html>";
 
       std::string response = 
-        "HTTP/1.1 200 OK\r\n"
+        status +
         "Content-Type: text/html\r\n"
         "Content-Length: " + std:: to_string(message.size()) + "\r\n"
         "\r\n" +
